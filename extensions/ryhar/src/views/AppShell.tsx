@@ -229,13 +229,11 @@ export default function AppShell({ model, children }: ViewProps<'layout.app'>) {
                     </div>
                 </header>
 
-                <Main className='isolate min-w-0 flex-1 pb-24 lg:pb-0'>{children}</Main>
+                <Main className={cn('isolate min-w-0 flex-1', model.area.kind === 'server' && 'pb-24 lg:pb-0')}>
+                    {children}
+                </Main>
 
-                <MobileBottomNav
-                    model={model}
-                    drawerOpen={mobileOpen}
-                    onOpenDrawer={() => setMobileOpen((open) => !open)}
-                />
+                {model.area.kind === 'server' && <MobileBottomNav items={model.area.nav.items} />}
             </div>
         </div>
     );

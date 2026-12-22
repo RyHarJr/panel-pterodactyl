@@ -1,11 +1,8 @@
-import { Menu } from 'lucide-react';
-import { NamedIcon, PanelLink, cn } from '@pterodactyl/sdk';
-import { Navigation, NavigationLink, type AppLayoutModel, type NavItem } from '@pterodactyl/sdk/theme';
+import { NamedIcon } from '@pterodactyl/sdk';
+import { Navigation, NavigationLink, type NavItem } from '@pterodactyl/sdk/theme';
 
 interface MobileBottomNavProps {
-    model: AppLayoutModel;
-    drawerOpen: boolean;
-    onOpenDrawer: () => void;
+    items: readonly NavItem[];
 }
 
 const tabClass = [
@@ -36,15 +33,11 @@ function selectServerBottomItems(items: readonly NavItem[]): NavItem[] {
 }
 
 /**
- * RyHar MobileBottomNav for viewports below `lg` (< 1024px).
- * - Server area: Console, Files, Databases, Schedules, and Startup (5 direct tabs).
- * - Account area: Account, API Credentials, SSH Keys, Activity.
- * - Dashboard / Admin: main links + Menu trigger for drawer access.
+ * RyHar MobileBottomNav for viewports below `lg` (< 1024px), shown only in the Server area:
+ * Console, Files, Databases, Schedules, and Startup (5 direct tabs).
  */
-export default function MobileBottomNav({ model, drawerOpen, onOpenDrawer }: MobileBottomNavProps) {
-    const serverItems = model.area.kind === 'server' ? selectServerBottomItems(model.area.nav.items) : null;
-    const accountItems = model.area.kind === 'account' ? model.area.nav.items.slice(0, 5) : null;
-    const areaItems = serverItems ?? accountItems;
+export default function MobileBottomNav({ items }: MobileBottomNavProps) {
+    const serverItems = selectServerBottomItems(items);
 
     return (
         <nav
@@ -52,57 +45,18 @@ export default function MobileBottomNav({ model, drawerOpen, onOpenDrawer }: Mob
             className='fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-lg lg:hidden'
         >
             <div className='mx-auto flex w-full max-w-lg items-center px-2 sm:px-4'>
-                {areaItems ? (
-                    <Navigation items={areaItems}>
-                        {(item) => (
-                            <NavigationLink item={item} className={tabClass}>
-                                <span className={pillClass}>
-                                    {item.icon && <NamedIcon name={item.icon} size={19} className='shrink-0' aria-hidden />}
-                                </span>
-                                <span className='max-w-full truncate px-0.5 text-[11px] font-medium leading-none group-data-[status=active]:font-semibold'>
-                                    {item.label}
-                                </span>
-                            </NavigationLink>
-                        )}
-                    </Navigation>
-                ) : (
-                    <>
-                        {model.links.slice(0, 4).map((link) => (
-                            <PanelLink
-                                key={link.id}
-                                destination={link.destination}
-                                exact={link.exact}
-                                className={tabClass}
-                            >
-                                <span className={pillClass}>
-                                    <NamedIcon name={link.icon} size={19} className='shrink-0' aria-hidden />
-                                </span>
-                                <span className='max-w-full truncate px-0.5 text-[11px] font-medium leading-none group-data-[status=active]:font-semibold'>
-                                    {link.label}
-                                </span>
-                            </PanelLink>
-                        ))}
-                        <button
-                            type='button'
-                            onClick={onOpenDrawer}
-                            aria-expanded={drawerOpen}
-                            aria-controls='ryhar-sidebar'
-                            className={cn(tabClass, drawerOpen && 'text-primary')}
-                        >
-                            <span className={cn(pillClass, drawerOpen && 'bg-primary/15')}>
-                                <Menu className='size-[19px] shrink-0' aria-hidden />
+                <Navigation items={serverItems}>
+                    {(item) => (
+                        <NavigationLink item={item} className={tabClass}>
+                            <span className={pillClass}>
+                                {item.icon && <NamedIcon name={item.icon} size={19} className='shrink-0' aria-hidden />}
                             </span>
-                            <span
-                                className={cn(
-                                    'max-w-full truncate px-0.5 text-[11px] font-medium leading-none',
-                                    drawerOpen && 'font-semibold'
-                                )}
-                            >
-                                Menu
+                            <span className='max-w-full truncate px-0.5 text-[11px] font-medium leading-none group-data-[status=active]:font-semibold'>
+                                {item.label}
                             </span>
-                        </button>
-                    </>
-                )}
+                        </NavigationLink>
+                    )}
+                </Navigation>
             </div>
         </nav>
     );

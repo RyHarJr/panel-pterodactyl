@@ -21,8 +21,11 @@ export default function ConsolePage({ model, active }: ViewProps<'page.server.co
             )}
             <Slot name='server.console.before' data={model.server} />
             <div className='grid w-full min-w-0 grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]'>
-                <div className='min-w-0 max-w-full overflow-hidden rounded-xl border border-border'>
-                    <View name='server.terminal' className='h-[20rem] min-w-0 max-w-full sm:h-[26rem] lg:h-[32rem]' />
+                <div className='flex min-w-0 max-w-full flex-col overflow-hidden rounded-xl border border-border bg-terminal'>
+                    <View
+                        name='server.terminal'
+                        className='h-[20rem] min-w-0 max-w-full sm:h-[26rem] lg:h-[32rem] xl:h-full xl:min-h-[32rem] xl:flex-1'
+                    />
                 </div>
                 <View name='server.stats' className='min-w-0 max-w-full' />
             </div>

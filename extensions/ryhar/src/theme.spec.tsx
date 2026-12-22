@@ -61,7 +61,7 @@ test('toggles the mobile drawer from the header and renders mobile bottom naviga
     expect(sidebar.className).not.toContain('lg:w-sidebar');
 });
 
-test('renders account and admin navigation slots inside AppShell', () => {
+test('renders account and admin navigation slots inside AppShell without mobile bottom bar', () => {
     const probe = () => <span>ext-slot</span>;
 
     rendered = renderView('layout.app', {
@@ -70,6 +70,7 @@ test('renders account and admin navigation slots inside AppShell', () => {
         slots: { 'account.navigation.before': probe },
     });
     expect(screen.getByRole('navigation', { name: 'Account' }).textContent).toContain('ext-slot');
+    expect(screen.queryByRole('navigation', { name: 'Bottom navigation' })).toBeNull();
 
     rendered = renderView('layout.app', {
         themes,
@@ -77,6 +78,7 @@ test('renders account and admin navigation slots inside AppShell', () => {
         slots: { 'panel.navigation.after': probe },
     });
     expect(screen.getByRole('navigation', { name: 'Administration' }).textContent).toContain('ext-slot');
+    expect(screen.queryByRole('navigation', { name: 'Bottom navigation' })).toBeNull();
 });
 
 test('renders the split RyHar auth layout and full-width login form with slots', () => {
