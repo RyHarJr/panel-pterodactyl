@@ -39,6 +39,26 @@ export default function AppShell({ model, children }: ViewProps<'layout.app'>) {
         setMobileOpen(false);
     }, [pathname]);
 
+    useEffect(() => {
+        if (typeof window === 'undefined' || !window.visualViewport) return;
+
+        const vv = window.visualViewport;
+        const syncKeyboardInset = () => {
+            const inset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+            document.documentElement.style.setProperty('--ryhar-keyboard-inset', `${inset}px`);
+        };
+
+        syncKeyboardInset();
+        vv.addEventListener('resize', syncKeyboardInset);
+        vv.addEventListener('scroll', syncKeyboardInset);
+
+        return () => {
+            vv.removeEventListener('resize', syncKeyboardInset);
+            vv.removeEventListener('scroll', syncKeyboardInset);
+            document.documentElement.style.removeProperty('--ryhar-keyboard-inset');
+        };
+    }, []);
+
     const toggleCollapsed = () => {
         setCollapsed((prev) => {
             const next = !prev;
