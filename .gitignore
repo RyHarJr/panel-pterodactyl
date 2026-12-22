@@ -45,7 +45,8 @@ result
 /examples/*/dist
 
 # Local extension development checkouts
-/extensions/
+/extensions/*
+!/extensions/ryhar/
 
 # Generated SDK test host bundles, core class manifest and packed classic sources
 /packages/sdk/testing-runtime/
