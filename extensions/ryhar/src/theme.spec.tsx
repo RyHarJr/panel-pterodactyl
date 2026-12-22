@@ -155,6 +155,9 @@ test('renders server header with power controls only on the Console route', asyn
 
     rendered = renderView('page.server.console', { themes, fixture: 'default', input: { active: true } });
     expect(rendered.container.querySelector('.grid')).not.toBeNull();
+    expect(rendered.container.textContent).toContain('CPU Load');
+    expect(rendered.container.textContent).toContain('In');
+    expect(rendered.container.textContent).toContain('Out');
 });
 
 test('renders dashboard server grid and cards with slots', () => {
@@ -201,4 +204,20 @@ test('renders RyHar-styled error and conflict cards instead of classic ScreenBlo
 
     rendered = renderView('server.conflict', { themes, fixture: 'suspended' });
     expect(screen.getByRole('heading', { name: 'Server Suspended' })).not.toBeNull();
+});
+
+test('hides Startup Command by default and expands when clicked', () => {
+    rendered = renderView('server.startup.command', { themes });
+
+    const toggle = screen.getByRole('button', { name: /^Startup Command/i });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(rendered.container.querySelector('pre')).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(rendered.container.querySelector('pre')).not.toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(rendered.container.querySelector('pre')).toBeNull();
 });

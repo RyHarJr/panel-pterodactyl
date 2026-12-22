@@ -390,9 +390,11 @@ const stat = skin('Stat', {
 });
 
 const chartCard = skin('ChartCard', {
-    root: 'group relative min-w-0 overflow-hidden rounded-xl border border-border bg-card pt-3 transition-colors duration-200 hover:border-primary/35',
-    header: 'flex items-center justify-between gap-2 px-3.5 sm:px-4 pb-2',
+    root: 'group relative min-w-0 overflow-hidden rounded-xl border border-border bg-card transition-colors duration-200 hover:border-primary/35',
+    header: 'flex items-center justify-between gap-2 border-b border-border/60 px-3.5 py-2.5 sm:px-4 sm:py-3',
     title: 'font-header text-xs sm:text-sm font-bold tracking-tight text-foreground',
+    legend: 'flex shrink-0 items-center gap-2',
+    body: 'px-1.5 pt-2 pb-3 sm:px-2',
 });
 
 const code = skin('Code', {

@@ -25,6 +25,8 @@ export default defineTheme({
         'layout.server': lazyView(() => import('./views/ServerLayout')),
         'page.server.console': lazyView(() => import('./views/ConsolePage')),
         'server.stats': lazyView(() => import('./views/Stats')),
+        'server.graphs': lazyView(() => import('./views/Graphs')),
+        'server.startup.command': lazyView(() => import('./views/StartupCommand')),
         'server.conflict': lazyView(() => import('./views/StatusPages'), 'ServerConflictView'),
         'page.dashboard': retryableStatusPage,
         'page.account.api': retryableStatusPage,
