@@ -26,6 +26,7 @@
     --layout-auth-width: 66rem;
     --layout-gutter: 0.75rem;
     --layout-page-spacing: 0.875rem;
+    --terminal-font-size: 0.625rem;
     --spinner-overlay-opacity: 55%;
 
     /* Ocean Azure primary & Mint Teal secondary (configurable via Admin > Themes). */
@@ -60,6 +61,7 @@
     :root {
         --layout-gutter: 1.25rem;
         --layout-page-spacing: 1.25rem;
+        --terminal-font-size: 0.75rem;
     }
 }
 
@@ -223,20 +225,11 @@
     [data-ui='dialog'][data-part='backdrop'] {
         backdrop-filter: blur(4px);
     }
+}
 
-    /* Mobile bottom-sheet handle pill on dialogs below sm breakpoint. */
-    @media (width < 40rem) {
-        [data-ui='dialog'][data-part='root']::before {
-            content: '';
-            display: block;
-            width: 2.5rem;
-            height: 0.25rem;
-            margin: 0.625rem auto 0;
-            border-radius: 9999px;
-            background-color: var(--border);
-            flex-shrink: 0;
-        }
-    }
+/* Give untitled dialogs (e.g. Rename / Move / Chmod) top clearance so the floating X button never overlaps form fields. */
+[data-ui='dialog'][data-part='root']:has([data-part='close']):not(:has([data-part='title'])) [data-part='body'] {
+    padding-top: 3rem;
 }
 
 /* Unlayered so it beats Tailwind's @layer utilities (.flex on EmptyContent):
@@ -252,7 +245,7 @@
     color: var(--terminal-foreground);
 }
 
-.bg-terminal + div {
+input.bg-terminal + div {
     --foreground: var(--terminal-foreground);
 }
 

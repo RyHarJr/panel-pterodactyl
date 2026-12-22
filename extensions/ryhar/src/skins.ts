@@ -263,20 +263,22 @@ const dialog = skin('Dialog', {
         'fixed inset-0 bg-black/60 z-40 transition-opacity duration-200 ease-out',
         'data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:ease-in',
     ].join(' '),
-    container: 'flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center',
+    container: 'flex min-h-full items-center justify-center p-3 sm:p-4 text-center',
     root: [
-        'relative flex flex-col overflow-hidden bg-card border border-border rounded-t-xl sm:rounded-xl max-w-xl w-full mx-auto shadow-xl text-left',
-        'max-h-[92dvh] sm:max-h-[calc(100dvh-3rem)] pb-[env(safe-area-inset-bottom)] sm:pb-0 transition duration-200 ease-out',
-        'data-starting-style:opacity-0 data-starting-style:translate-y-4 sm:data-starting-style:scale-95',
-        'data-ending-style:opacity-0 data-ending-style:translate-y-4 sm:data-ending-style:scale-95',
+        'relative flex flex-col overflow-hidden bg-card border border-border rounded-xl max-w-xl w-full mx-auto shadow-xl text-left',
+        'max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] transition duration-200 ease-out',
+        'data-starting-style:opacity-0 data-starting-style:scale-95',
+        'data-ending-style:opacity-0 data-ending-style:scale-95',
     ].join(' '),
     body: 'flex min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-0 sm:p-6 sm:pb-0',
     title: {
-        base: 'font-header text-lg sm:text-xl font-bold tracking-tight text-foreground pr-4',
+        base: 'font-header text-lg sm:text-xl font-bold tracking-tight text-foreground pr-10',
         variants: { described: { true: 'mb-1.5', false: 'mb-4' } },
     },
-    footer: 'px-4 py-3 sm:px-6 sm:py-3.5 bg-muted/40 border-t border-border flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5 sm:rounded-b-xl',
-    closeButton: 'group w-10 h-10 sm:w-9 sm:h-9 p-0 inline-flex items-center justify-center rounded-lg',
+    footer: 'px-4 py-3 sm:px-6 sm:py-3.5 bg-muted/40 border-t border-border flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5 rounded-b-xl',
+    close: 'absolute top-3 right-3 z-10',
+    closeButton: 'group h-8 w-8 p-0 inline-flex items-center justify-center rounded-lg',
+    closeIcon: 'size-4 group-hover:rotate-90 transition-transform duration-150',
 });
 
 const dropdownMenu = skin('DropdownMenu', {

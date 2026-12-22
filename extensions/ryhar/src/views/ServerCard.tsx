@@ -1,5 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
 import { Cpu, HardDrive, MemoryStick, Server } from 'lucide-react';
-import { Badge, ProgressBar, Spinner, bytesToString } from '@pterodactyl/sdk';
+import { Badge, ProgressBar, Spinner, bytesToString, serverResourcesQueryOptions } from '@pterodactyl/sdk';
 import {
     Slot,
     useThemeSettings,
@@ -9,6 +10,7 @@ import {
     type ViewProps,
 } from '@pterodactyl/sdk/theme';
 import type { ThemeSettings } from '../theme-types';
+import { resolveRunState } from '../utils/serverState';
 
 const stateVisual: Record<ServerRunState, { tone: UiTone; emblem: string; dot: string; label: string }> = {
     running: {
@@ -69,7 +71,12 @@ function MetricTile({
 export default function ServerCard({ model, server }: ViewProps<'dashboard.serverCard'>) {
     const { liveStats } = useThemeSettings<ThemeSettings>();
     const { state } = model;
-    const visual = state.kind === 'ready' ? stateVisual[state.power] : stateVisual.offline;
+    const { data: cachedUptime } = useQuery({
+        ...serverResourcesQueryOptions(model.uuid),
+        enabled: false,
+        select: (resources) => resources.attributes.resources.uptime,
+    });
+    const visual = state.kind === 'ready' ? stateVisual[resolveRunState(state.power, cachedUptime)] : stateVisual.offline;
 
     return (
         <div className='min-w-0 space-y-3'>

@@ -1,8 +1,9 @@
 import { afterEach, beforeAll, expect, test } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Button, Card, DropdownMenu } from '@pterodactyl/sdk';
 import {
     createExtensionTestHost,
+    createTestFileManager,
     createTestServer,
     preloadTheme,
     renderView,
@@ -220,4 +221,59 @@ test('hides Startup Command by default and expands when clicked', () => {
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(rendered.container.querySelector('pre')).toBeNull();
+});
+
+test('shows Running instead of stuck Starting once server websocket reports uptime > 0', async () => {
+    const server = createTestServer({ identifier: 'renz1234', name: 'Renz' });
+    const model: ServerLayoutModel = {
+        name: 'Renz',
+        identifier: 'renz1234',
+        uuid: server.attributes.uuid,
+        internalId: 2,
+        state: 'starting',
+        conflict: null,
+        adminLink: null,
+        nav: { items: [] },
+        server,
+    };
+
+    const host = createExtensionTestHost({ path: '/server/renz1234', server });
+    const view = render(
+        <host.Wrapper>
+            <ServerLayout model={model} Default={() => null}>
+                <div>Console Body</div>
+            </ServerLayout>
+        </host.Wrapper>
+    );
+
+    const header = (await screen.findByRole('heading', { name: 'Renz' })).closest('header');
+    expect(header?.textContent).toContain('Starting');
+
+    act(() => {
+        host.emitWebsocket('stats', JSON.stringify({ state: 'starting', uptime: 12000 }));
+    });
+    expect(header?.textContent).toContain('Running');
+
+    act(() => {
+        host.emitWebsocket('status', 'offline');
+    });
+    expect(header?.textContent).toContain('Offline');
+
+    view.unmount();
+    host.dispose();
+});
+
+test('positions file manager mass-action bar above MobileBottomNav and keeps extension slot', () => {
+    rendered = renderView('server.files.manager.selection', {
+        themes,
+        model: createTestFileManager({ selection: ['server.properties', 'eula.txt'] }),
+        slots: { 'server.files.selectionActions': () => <span>Copy All</span> },
+    });
+
+    const bar = screen.getByRole('region', { name: 'Selected file actions' });
+    expect(bar.parentElement?.className).toContain('bottom-[calc(4.75rem+env(safe-area-inset-bottom))]');
+    expect(bar.textContent).toContain('Move');
+    expect(bar.textContent).toContain('Archive');
+    expect(bar.textContent).toContain('Delete');
+    expect(bar.textContent).toContain('Copy All');
 });

@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { Alert, ServerContentBlock } from '@pterodactyl/sdk';
-import { Slot, View, type ServerConsoleModel, type ViewProps } from '@pterodactyl/sdk/theme';
+import { Slot, View, notifyThemeChange, type ServerConsoleModel, type ViewProps } from '@pterodactyl/sdk/theme';
 
 const notices: Record<NonNullable<ServerConsoleModel['notice']>, string> = {
     maintenance: 'This node is currently under maintenance, so server controls are temporarily unavailable.',
@@ -12,6 +13,17 @@ const notices: Record<NonNullable<ServerConsoleModel['notice']>, string> = {
  * RyHar ServerLayout header rendered on the Console route).
  */
 export default function ConsolePage({ model, active }: ViewProps<'page.server.console'>) {
+    useEffect(() => {
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+
+        const media = window.matchMedia('(min-width: 40rem)');
+        const onChange = () => notifyThemeChange();
+
+        media.addEventListener('change', onChange);
+
+        return () => media.removeEventListener('change', onChange);
+    }, []);
+
     return (
         <ServerContentBlock title={active ? 'Console' : undefined}>
             {model.notice && (
@@ -24,7 +36,7 @@ export default function ConsolePage({ model, active }: ViewProps<'page.server.co
                 <div className='flex min-w-0 max-w-full flex-col overflow-hidden rounded-xl border border-border bg-terminal'>
                     <View
                         name='server.terminal'
-                        className='h-[20rem] min-w-0 max-w-full sm:h-[26rem] lg:h-[32rem] xl:h-full xl:min-h-[32rem] xl:flex-1'
+                        className='h-[25rem] min-w-0 max-w-full sm:h-[28rem] lg:h-[32rem] xl:h-full xl:min-h-[32rem] xl:flex-1 [&_input]:text-xs sm:[&_input]:text-sm'
                     />
                 </div>
                 <View name='server.stats' className='min-w-0 max-w-full' />

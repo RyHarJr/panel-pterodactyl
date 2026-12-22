@@ -1,5 +1,13 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Server } from 'lucide-react';
-import { Badge, usePanelLocation } from '@pterodactyl/sdk';
+import {
+    Badge,
+    SocketEvent,
+    serverResourcesQueryOptions,
+    usePanelLocation,
+    useServerWebsocketEvent,
+} from '@pterodactyl/sdk';
 import {
     Main,
     View,
@@ -8,6 +16,7 @@ import {
     type UiTone,
     type ViewProps,
 } from '@pterodactyl/sdk/theme';
+import { isServerRunState, resolveRunState } from '../utils/serverState';
 
 const stateConfig: Record<ServerRunState, { tone: UiTone; emblem: string; dot: string; label: string }> = {
     running: {
@@ -44,7 +53,51 @@ export default function ServerLayout({ model, children }: ViewProps<'layout.serv
     const { pathname } = usePanelLocation();
     const activeItem = useActiveNavItem(model.nav.items);
     const isConsole = activeItem ? activeItem.id === 'index' : /^\/server\/[^/]+\/?$/.test(pathname);
-    const status = stateConfig[model.state ?? 'offline'];
+
+    const [live, setLive] = useState<{ uuid: string; state: ServerRunState | null; uptime: number | null }>({
+        uuid: model.uuid,
+        state: null,
+        uptime: null,
+    });
+
+    const { data: cachedUptime } = useQuery({
+        ...serverResourcesQueryOptions(model.uuid),
+        enabled: false,
+        select: (resources) => resources.attributes.resources.uptime,
+    });
+
+    useServerWebsocketEvent(SocketEvent.STATUS, (raw) => {
+        if (!isServerRunState(raw)) return;
+
+        setLive((prev) => ({
+            uuid: model.uuid,
+            state: raw,
+            uptime: raw === 'offline' ? 0 : prev.uuid === model.uuid ? prev.uptime : null,
+        }));
+    });
+
+    useServerWebsocketEvent(SocketEvent.STATS, (raw) => {
+        try {
+            const parsed = JSON.parse(raw) as { state?: unknown; uptime?: unknown };
+            const nextState = isServerRunState(parsed.state) ? parsed.state : null;
+            const nextUptime = typeof parsed.uptime === 'number' ? parsed.uptime : null;
+
+            if (nextState !== null || nextUptime !== null) {
+                setLive((prev) => ({
+                    uuid: model.uuid,
+                    state: nextState ?? (prev.uuid === model.uuid ? prev.state : null),
+                    uptime: nextUptime ?? (prev.uuid === model.uuid ? prev.uptime : null),
+                }));
+            }
+        } catch {
+            // Ignore malformed websocket frames.
+        }
+    });
+
+    const liveState = live.uuid === model.uuid ? live.state : null;
+    const liveUptime = live.uuid === model.uuid ? live.uptime : null;
+    const resolvedState = resolveRunState(liveState ?? model.state, liveUptime ?? cachedUptime);
+    const status = stateConfig[resolvedState];
 
     return (
         <Main>

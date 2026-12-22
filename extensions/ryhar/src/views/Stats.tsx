@@ -1,13 +1,16 @@
 import { Clock, CloudDownload, CloudUpload, Cpu, HardDrive, MemoryStick, Wifi } from 'lucide-react';
 import { CopyOnClick, Stat, bytesToString, cn } from '@pterodactyl/sdk';
 import type { ServerRunState, ServerStatMetric, UiTone, ViewProps } from '@pterodactyl/sdk/theme';
+import { resolveRunState } from '../utils/serverState';
 
-function uptimeTone(state: ServerRunState | null): UiTone {
-    if (state === 'running') {
+function uptimeTone(state: ServerRunState | null, uptime: number): UiTone {
+    const resolved = resolveRunState(state, uptime);
+
+    if (resolved === 'running') {
         return 'neutral';
     }
 
-    return state === 'offline' ? 'danger' : 'warning';
+    return resolved === 'offline' ? 'danger' : 'warning';
 }
 
 function UptimeDuration({ seconds }: { seconds: number }) {
@@ -78,7 +81,7 @@ export default function Stats({ model, className }: ViewProps<'server.stats'>) {
                 icon={Clock}
                 label='Uptime'
                 value={<Uptime state={model.state} uptime={model.uptime} />}
-                tone={uptimeTone(model.state)}
+                tone={uptimeTone(model.state, model.uptime)}
                 className='min-w-0'
             />
             <Stat

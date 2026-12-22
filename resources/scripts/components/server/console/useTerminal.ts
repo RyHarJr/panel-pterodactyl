@@ -40,7 +40,7 @@ const buildTerminalStyle = (): Pick<ITerminalOptions, 'fontFamily' | 'fontSize' 
 
     probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
     probe.style.fontFamily = 'var(--font-mono)';
-    probe.style.fontSize = 'var(--text-xs)';
+    probe.style.fontSize = 'var(--terminal-font-size, var(--text-xs))';
     document.body.appendChild(probe);
     const theme: ITheme = {};
 
